@@ -1,4 +1,4 @@
-import mysql, { Pool, PoolConnection } from 'mysql2/promise';
+import mysql, { Pool } from 'mysql2/promise';
 import { config } from 'dotenv';
 import path from 'path';
 import fs from 'fs';
@@ -12,7 +12,7 @@ let pool: Pool | null = null;
  * create it first using a temporary connection, then create the real pool
  * pointing at the database.
  */
-async function initializePool(): Promise<Pool> {
+export async function initializePool(): Promise<Pool> {
   if (pool) return pool;
 
   const host = process.env.DB_HOST || 'localhost';
@@ -50,10 +50,10 @@ async function initializePool(): Promise<Pool> {
   return pool;
 }
 
-async function initializeDatabase(): Promise<void> {
+export async function initializeDatabase(): Promise<void> {
   try {
     const dbName = process.env.DB_NAME || 'GaneshNursery';
-  await initializePool();
+    await initializePool();
 
     // Read and execute schema (sanitize comments and non-SQL lines first)
     const schemaPath = path.join(process.cwd(), 'database', 'schema_mysql.sql');
@@ -85,9 +85,6 @@ async function initializeDatabase(): Promise<void> {
     throw error;
   }
 }
-
-// Initialize database on startup
-initializeDatabase().catch(console.error);
 
 export async function query<T = any>(sql: string, params?: any[]): Promise<T[]> {
   if (!pool) {
